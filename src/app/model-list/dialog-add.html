@@ -1,0 +1,17 @@
+<h2 mat-dialog-title>添加新模型</h2>  
+<form class="example-form">
+  <mat-form-field class="example-full-width">
+    <mat-label>名称</mat-label>
+    <input matInput placeholder="Ex. Pizza" value="SyMat">
+  </mat-form-field>
+<br>
+  <mat-form-field class="example-full-width">
+    <mat-label>描述</mat-label>
+    <textarea matInput placeholder="类型、领域等"></textarea>
+  </mat-form-field>
+</form>
+<mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>取消</button>
+    <button mat-button [mat-dialog-close]="true" cdkFocusInitial>确认</button>
+  </mat-dialog-actions>
+  

@@ -1,0 +1,43 @@
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    /* justify-content: space-around; 可以根据需要调整对齐方式 */
+  }
+  .example-card {
+   
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* 卡片的阴影效果 */
+    border-radius: 4px; /* 卡片的圆角 */
+    margin: 10px; /* 卡片的外边距 */
+    /* flex: 0 1 auto; 允许卡片根据内容大小自动伸缩 */
+    /* 你的卡片样式 */
+    /* display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around; */
+  }
+  .example-additional-selection {
+    opacity: 0.75;
+    font-size: 0.75em;
+  }
+  .example-h2 {
+    margin: 10px;
+  }
+  
+  .example-section {
+    display: flex;
+    align-content: center;
+    align-items: center;
+    height: 60px;
+  }
+  
+  .example-margin {
+    margin: 0 10px;
+  }
+
+  
+  .slide-card {
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+  }
+ 
+  

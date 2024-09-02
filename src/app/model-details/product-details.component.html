@@ -1,0 +1,256 @@
+<div class="card-container">
+<mat-card class="example-card">
+
+<mat-card-title>算法评分与分析</mat-card-title>
+<div *ngIf="product">
+  <!-- <h3>名称:{{ product.name }}</h3>
+  <p>当前评分:{{ product.price }}</p>
+  <p>当前分析:{{ product.description }}</p>
+  <p>duration (s):{{ product.duration }}</p>
+  <p>gpu:0/gpu_utilization (%)/mean:{{ product.gpu_utilization }}</p>
+  <p>gpu:0/memory_utilization (%)/mean:{{ product.memory_utilization }}</p>
+  <p>gpu:0/power_usage (W)/mean:{{ product.power_usage }}</p>
+  <p>host/cpu_percent (%)/mean:{{ product.cpu_percent }}</p>
+  <p>host/memory_percent (%)/mean:{{ product.memory_percent }}</p>
+  <p>Params:{{ product.Params }}</p>
+  <p>FLOPs:{{ product.FLOPs }}</p> -->
+
+  <mat-form-field>
+    <mat-label>选择数据集与工作流</mat-label>
+    <mat-select [formControl]="toppings" multiple>
+      <mat-select-trigger>
+        {{toppings.value?.[0] || ''}}
+        <span *ngIf="(toppings.value?.length || 0) > 1" class="example-additional-selection">
+          (+{{(toppings.value?.length || 0) - 1}} {{toppings.value?.length === 2 ? 'other' : 'others'}})
+        </span>
+      </mat-select-trigger>
+      <mat-option *ngFor="let topping of toppingList" [value]="topping">{{topping}}</mat-option>
+    </mat-select>
+  </mat-form-field>
+  <!-- <button type="button" (click)="addToCart(product)">开始评测</button> -->
+  <button mat-raised-button color="basic" (click)="addToCart(product)">开始评测</button>
+  <table mat-table [dataSource]="dataSource" class="mat-elevation-z8">
+
+  <!--- Note that these columns can be defined in any order.
+        The actual rendered columns are set as a property on the row definition" -->
+
+  <!-- Position Column -->
+  <ng-container matColumnDef="parameter">
+    <th mat-header-cell *matHeaderCellDef> parameter </th>
+    <td mat-cell *matCellDef="let element"> {{element.parameter}}</td>
+  </ng-container>
+
+  <!-- Name Column -->
+  <ng-container matColumnDef="value">
+    <th mat-header-cell *matHeaderCellDef> value </th>
+    <td mat-cell *matCellDef="let element"> {{element.value}} </td>
+  </ng-container>
+
+ 
+
+  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+</table>
+
+
+
+</div></mat-card>
+
+
+
+<!-- <mat-card class="example-card">
+<highcharts-chart
+   [Highcharts] = "highcharts" 
+   [options] = "chartOptions" 
+   style = "width: 100%; height: 400px; display: block;">
+</highcharts-chart>
+</mat-card> -->
+<mat-card class="example-card">
+  <highcharts-chart
+     [Highcharts] = "highcharts1" 
+     [options] = "chartOptions1" 
+     style = "width: 200%; height: 400px; display: block;">
+  </highcharts-chart>
+  </mat-card>
+<mat-card></mat-card>
+
+  <mat-card class="slide-card">
+    <mat-card-content>
+      <h2 class="example-h2">资源利用率</h2>
+  
+      <section class="example-section">
+        <label class="example-margin">颜色:</label>
+        <mat-radio-group [(ngModel)]="color">
+          <mat-radio-button class="example-margin" value="primary">
+            蓝色
+          </mat-radio-button>
+          <mat-radio-button class="example-margin" value="accent">
+            粉色
+          </mat-radio-button>
+          <mat-radio-button class="example-margin" value="warn">
+            红色
+          </mat-radio-button>
+        </mat-radio-group>
+      </section>
+  
+      <section class="example-section">
+        <label class="example-margin">Mode:</label>
+        <mat-radio-group [(ngModel)]="mode">
+          <mat-radio-button class="example-margin" value="determinate">
+            测试结束
+          </mat-radio-button>
+          <mat-radio-button class="example-margin" value="indeterminate">
+            测试中
+          </mat-radio-button>
+        </mat-radio-group>
+      </section>
+      <button mat-button color="primary" (click)="upload()" >上传调试结果</button>
+
+      <button mat-button color="primary" (click)="reset()" >重置</button>
+    </mat-card-content>
+  </mat-card>
+  
+  <mat-card class="slide-card">
+    <mat-card-content>
+      <h2 class="example-h2">CPU利用率</h2>
+  
+      <mat-progress-spinner
+          class="example-margin"
+          [color]="color"
+          [mode]="mode"
+          [value]="value_cpu">
+      </mat-progress-spinner>
+     <h2 class="example-h2">{{value_cpu}}</h2> 
+     <section class="example-section" *ngIf="mode === 'determinate'">
+      <label class="example-margin">调试校准:</label>
+      <mat-slider class="example-margin">
+        <input type="range" [(ngModel)]="value_cpu" matSliderThumb>
+      </mat-slider>
+    </section>
+    </mat-card-content>
+  </mat-card>
+  <mat-card class="slide-card">
+    <mat-card-content>
+      <h2 class="example-h2">GPU利用率</h2>
+  
+      <mat-progress-spinner
+          class="example-margin"
+          [color]="color"
+          [mode]="mode"
+          [value]="value_gpu">
+      </mat-progress-spinner>
+      <h2 class="example-h2">{{value_gpu}}</h2> 
+      <section class="example-section" *ngIf="mode === 'determinate'">
+        <label class="example-margin">调试校准:</label>
+        <mat-slider class="example-margin">
+          <input type="range" [(ngModel)]="value_gpu" matSliderThumb>
+        </mat-slider>
+      </section>
+    </mat-card-content>
+  </mat-card>
+  <mat-card class="slide-card">
+    <mat-card-content>
+      <h2 class="example-h2">内存利用率</h2>
+  
+      <mat-progress-spinner
+          class="example-margin"
+          [color]="color"
+          [mode]="mode"
+          [value]="value_memu">
+      </mat-progress-spinner>
+      <h2 class="example-h2">{{value_memu}}</h2> 
+      <section class="example-section" *ngIf="mode === 'determinate'">
+        <label class="example-margin">调试校准:</label>
+        <mat-slider class="example-margin">
+          <input type="range" [(ngModel)]="value_memu" matSliderThumb>
+        </mat-slider>
+      </section>
+    </mat-card-content>
+  </mat-card>
+  <mat-card class="slide-card">
+    <mat-card-content>
+      <h2 class="example-h2">内存占比</h2>
+  
+      <mat-progress-spinner
+          class="example-margin"
+          [color]="color"
+          [mode]="mode"
+          [value]="value_memp">
+      </mat-progress-spinner>
+      <h2 class="example-h2">{{value_memp}}</h2> 
+      <section class="example-section" *ngIf="mode === 'determinate'">
+        <label class="example-margin">调试校准:</label>
+        <mat-slider class="example-margin">
+          <input type="range" [(ngModel)]="value_memp" matSliderThumb>
+        </mat-slider>
+      </section>
+    </mat-card-content>
+  </mat-card>
+  <mat-card class="slide-card">
+    <mat-card-content>
+      <h2 class="example-h2">准确率</h2>
+  
+      <mat-progress-spinner
+          class="example-margin"
+          [color]="color"
+          [mode]="mode"
+          [value]="value_accuracy">
+      </mat-progress-spinner>
+      <h2 class="example-h2">{{value_accuracy}}</h2> 
+      <section class="example-section" *ngIf="mode === 'determinate'">
+        <label class="example-margin">调试校准:</label>
+        <mat-slider class="example-margin">
+          <input type="range" [(ngModel)]="value_accuracy" matSliderThumb>
+        </mat-slider>
+      </section>
+    </mat-card-content>
+  </mat-card>
+  
+
+
+
+
+  <highcharts-chart
+     [Highcharts] = "highcharts_cpu_pie" 
+     [options] = "chartOptions_cpu_pie" 
+     style = "width: 50%; height: 400px; display: block;">
+  </highcharts-chart>
+<!-- 
+  <highcharts-chart
+     [Highcharts] = "highcharts_cpu" 
+     [options] = "chartOptions_cpu" 
+     style = "width: 50%; height: 400px; display: block;">
+  </highcharts-chart> -->
+  <highcharts-chart
+  [Highcharts] = "highcharts_gpu_pie" 
+  [options] = "chartOptions_gpu_pie" 
+  style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart>
+  <!-- <highcharts-chart
+     [Highcharts] = "highcharts_gpu" 
+     [options] = "chartOptions_gpu" 
+     style = "width: 50%; height: 400px; display: block;">
+  </highcharts-chart> -->
+  <highcharts-chart
+     [Highcharts] = "highcharts_mem_pie" 
+     [options] = "chartOptions_mem_pie" 
+     style = "width: 50%; height: 400px; display: block;">
+  </highcharts-chart>
+  <!-- <highcharts-chart
+     [Highcharts] = "highcharts_mem" 
+     [options] = "chartOptions_mem" 
+     style = "width: 50%; height: 400px; display: block;">
+  </highcharts-chart> -->
+<!-- <highcharts-chart
+  [Highcharts] = "highcharts_map" 
+  [options] = "chartOptions_map" 
+  style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart> -->
+
+  <highcharts-chart
+  [Highcharts] = "highcharts_add" 
+  [options] = "chartOptions_add" 
+  style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart>
+
+</div>

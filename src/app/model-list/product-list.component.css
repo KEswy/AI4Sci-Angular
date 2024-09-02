@@ -1,0 +1,25 @@
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    /* justify-content: space-around; 可以根据需要调整对齐方式 */
+  }
+
+.example-card {
+    width: 300px; /* 卡片的固定宽度 */
+    height: 300px; /* 卡片的固定高度 */
+    overflow: hidden; /* 超出卡片大小的内容将被隐藏 */
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* 卡片的阴影效果 */
+    border-radius: 4px; /* 卡片的圆角 */
+    margin: 10px; /* 卡片的外边距 */
+    /* flex: 0 1 auto; 允许卡片根据内容大小自动伸缩 */
+    /* 你的卡片样式 */
+    /* display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around; */
+  }
+  
+/*
+Copyright Google LLC. All Rights Reserved.
+Use of this source code is governed by an MIT-style license that
+can be found in the LICENSE file at https://angular.io/license
+*/

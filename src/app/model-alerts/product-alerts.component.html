@@ -1,0 +1,11 @@
+<div *ngIf="(product && product.price >= 80) ;else elseBlock">
+    <!-- <button type="button" (click)="notify.emit()">
+        提交高评分算法
+    </button> -->
+    <button mat-raised-button (click)="notify.emit()">提交高质量算法</button>
+</div>
+
+  <ng-template #elseBlock>
+    <br>
+    <button #elseBlock mat-raised-button disabled>评分较低,无需提交</button>
+  </ng-template>

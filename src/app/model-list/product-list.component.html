@@ -1,0 +1,100 @@
+<h1>AI模型</h1>
+<!-- <button mat-button (click)="openDialog1()">查看评测须知</button> -->
+<!-- <button mat-button raised color="warn" (click)="openDialog1()">查看评测须知</button>
+<button mat-raised-button color="warn">Primary</button> -->
+<button mat-raised-button (click)="openDialog1()">
+    <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="check"></mat-icon>
+    查看评测须知</button>
+<button mat-raised-button (click)="openDialog2()">
+    <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="add"></mat-icon>
+    添加新模型</button>
+<button mat-raised-button (click)="clear()">
+     <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="warning"></mat-icon>
+     清空模型</button>   
+<div class="card-container">
+
+<div  *ngFor="let product of data">
+    <!-- <h3>
+        <a [title]="product.name + ' details'"
+           [routerLink]="['/product', product.id]">
+            {{ product.name}}
+        </a>
+    </h3>
+    <p *ngIf="product.price">
+        算法评分 : {{ product.price}}
+    </p> -->
+    <!-- <button mat-button (click)="openDialog1()">查看评测须知</button> -->
+    <!-- <app-product-alerts
+        [product]="product"
+        (notify)="onNotify()">
+    </app-product-alerts> -->
+    <mat-card class="example-card">
+        <mat-card-header>
+          <mat-card-title-group>
+            <mat-card-title>
+                <a [title]="product.name + ' details'"
+           [routerLink]="['/product', product.id]">
+            {{ product.name}}
+        </a>
+            </mat-card-title>
+            <mat-card-subtitle>
+                <h2 *ngIf="product.price">
+                    算法评分 : {{ product.price}}
+                </h2>
+                <mat-slide-toggle>收藏</mat-slide-toggle>
+
+            </mat-card-subtitle>
+            <!-- <img mat-card-sm-image src="https://material.angular.io/assets/img/examples/shiba2.jpg" > -->
+          </mat-card-title-group>
+        </mat-card-header>
+        <mat-card-content>
+          {{product.introduction}}
+          <a [title]="product.name + ' details'"
+           [routerLink]="['/product', product.id]">
+           进入评测页面</a>
+      <!-- <mat-progress-bar mode="determinate" value="40"></mat-progress-bar> -->
+      <mat-progress-spinner
+      class="example-margin"
+      color="accent"
+      
+      [value]="product.price">
+  </mat-progress-spinner>
+
+        </mat-card-content>
+     
+      </mat-card>
+
+
+</div>
+
+    <highcharts-chart
+   [Highcharts] = "highcharts" 
+   [options] = "chartOptions" 
+   style = "width: 100%; height: 400px; display: block;">
+</highcharts-chart>
+<highcharts-chart
+[Highcharts] = "highcharts_gpu" 
+[options] = "chartOptions_gpu" 
+style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart>
+<highcharts-chart
+[Highcharts] = "highcharts_mem" 
+[options] = "chartOptions_mem" 
+style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart>
+<highcharts-chart
+[Highcharts] = "highcharts_cpu" 
+[options] = "chartOptions_cpu" 
+style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart>
+<highcharts-chart
+[Highcharts] = "highcharts_power" 
+[options] = "chartOptions_power" 
+style = "width: 50%; height: 400px; display: block;">
+</highcharts-chart>
+</div>
+<!-- 
+Copyright Google LLC. All Rights Reserved.
+Use of this source code is governed by an MIT-style license that
+can be found in the LICENSE file at https://angular.io/license
+-->

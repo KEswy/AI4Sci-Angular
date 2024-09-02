@@ -1,0 +1,36 @@
+<h3>分析</h3>
+<p>
+    <a routerLink="/shipping">查看详细分析</a>
+</p>
+<div class="cart-item" *ngFor="let item of items">
+  <span>名称:{{ item.name }}</span>
+  <span>评分:{{ item.price }}</span>
+</div>
+
+
+<form [formGroup]="checkoutForm"
+      (ngSubmit)="onSubmit()">
+      <div>
+        <label for="name">
+          测试者名称
+        </label>
+        <input id="name" type="text" formControlName="name">
+      </div>
+    
+      <div>
+        <label for="address">
+          测试者编号
+        </label>
+        <input id="address" type="text" formControlName="address">
+      </div>
+      <mat-radio-group aria-label="Select an option">
+        <mat-radio-button value="1">满意</mat-radio-button>
+        <mat-radio-button value="2">不满意</mat-radio-button>
+      </mat-radio-group>
+      <br>
+  <button class="button" type="submit">提交评测详情</button>
+</form>
+
+<!-- <button (click)="clear()">
+  清空评测
+</button> -->
