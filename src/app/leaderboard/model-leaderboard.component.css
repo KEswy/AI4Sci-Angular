@@ -1,0 +1,17 @@
+.warn { color: #b00020; padding: 8px; }
+table.full { width: 100%; }
+mat-card { margin-bottom: 16px; }
+
+.chart-block { margin: 8px 0 16px; }
+
+::ng-deep .mat-mdc-tab-group { margin-top: 8px; }
+
+/* 按任务排行顶部工具条 */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.task-field { width: 320px; max-width: 100%; }
+.hint { color: rgba(0,0,0,0.6); font-size: 13px; }

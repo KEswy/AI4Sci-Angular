@@ -12,7 +12,7 @@ export class AppComponent {
          type: "spline"
       },
       title: {
-         text: "月平均气温"
+         text: ""
       },
       subtitle: {
          text: "Source: WorldClimate.com"

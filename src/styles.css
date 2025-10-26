@@ -1,4 +1,12 @@
 /* Global Styles */
+@import 'prismjs/themes/prism.css';
+@import 'github-markdown-css/github-markdown.css';
+
+/* 对话框滚动区域高度 */
+.content { max-height: 70vh; overflow: auto; }
+
+/* 让 README 有 GitHub 风格 */
+.markdown-body { box-sizing: border-box; max-width: 960px; margin: 0 auto; padding: 16px; }
 
 * {
   font-family: 'Roboto', Arial, sans-serif;

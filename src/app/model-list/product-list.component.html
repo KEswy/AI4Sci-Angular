@@ -2,15 +2,28 @@
 <!-- <button mat-button (click)="openDialog1()">查看评测须知</button> -->
 <!-- <button mat-button raised color="warn" (click)="openDialog1()">查看评测须知</button>
 <button mat-raised-button color="warn">Primary</button> -->
-<button mat-raised-button (click)="openDialog1()">
-    <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="check"></mat-icon>
-    查看评测须知</button>
-<button mat-raised-button (click)="openDialog2()">
-    <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="add"></mat-icon>
-    添加新模型</button>
-<button mat-raised-button (click)="clear()">
-     <mat-icon aria-hidden="false" aria-label="Example home icon" fontIcon="warning"></mat-icon>
-     清空模型</button>   
+<button mat-raised-button class="toolbar-btn btn-brand" (click)="openDialog1()">
+  <mat-icon fontIcon="check"></mat-icon>
+  黑盒资源利用率模型评测(北航)
+</button>
+<button mat-raised-button class="toolbar-btn btn-brand" routerLink="/leaderboard">
+  <mat-icon fontIcon="bar_chart"></mat-icon>
+  中大-PDENNEval模型排行榜
+</button>
+<button
+  mat-raised-button
+  color="primary"
+  class="btn-brand"
+  [routerLink]="['/leaderboard', 'zhongda2025']">
+  中大排行榜（zhongda2025）
+</button>
+
+<button mat-raised-button class="toolbar-btn btn-brand" (click)="draw()">
+  <mat-icon fontIcon="home"></mat-icon>
+  更新
+</button>
+
+
 <div class="card-container">
 
 <div  *ngFor="let product of data">
@@ -53,12 +66,12 @@
            [routerLink]="['/product', product.id]">
            进入评测页面</a>
       <!-- <mat-progress-bar mode="determinate" value="40"></mat-progress-bar> -->
-      <mat-progress-spinner
+      <!-- <mat-progress-spinner
       class="example-margin"
       color="accent"
       
       [value]="product.price">
-  </mat-progress-spinner>
+  </mat-progress-spinner> -->
 
         </mat-card-content>
      

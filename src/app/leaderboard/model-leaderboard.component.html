@@ -1,0 +1,328 @@
+<mat-card>
+  <mat-card-title>中大模型 · 排行榜</mat-card-title>
+  <mat-card-subtitle>
+    数据来源：assets/PDENNEval.json。数值越低越好（L2RE/时间），覆盖越高越好；点击表头可切换排序。
+  </mat-card-subtitle>
+
+  <mat-card-content>
+    <div *ngIf="loading" style="padding:12px">加载中…</div>
+    <div *ngIf="!loading && error" class="warn">加载失败：{{ error }}</div>
+
+    <mat-tab-group *ngIf="!loading && !error">
+      <!-- 1 精度 -->
+      <mat-tab label="精度（Avg L2RE）">
+        <div class="chart-block">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="accChartOpts"
+            [update]="accChartUpdate"
+            style="width: 100%; height: 420px; display: block;">
+          </highcharts-chart>
+        </div>
+
+        <table mat-table [dataSource]="accData" matSort #sortAcc="matSort" class="full">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>名次</th>
+            <td mat-cell *matCellDef="let r">
+              <ng-container [ngSwitch]="r.rank">
+                <span *ngSwitchCase="1">🥇</span>
+                <span *ngSwitchCase="2">🥈</span>
+                <span *ngSwitchCase="3">🥉</span>
+                <span *ngSwitchDefault>{{ r.rank }}</span>
+              </ng-container>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>模型</th>
+            <td mat-cell *matCellDef="let r">{{ r.model }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>范畴</th>
+            <td mat-cell *matCellDef="let r">{{ r.category || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="avgL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Avg L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.avgL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="minL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Min L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.minL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="taskCoverage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>任务覆盖</th>
+            <td mat-cell *matCellDef="let r">{{ r.taskCoverage }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="accCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: accCols;"></tr>
+        </table>
+      </mat-tab>
+
+      <!-- 2 推理速度 -->
+      <mat-tab label="推理速度（Median）">
+        <div class="chart-block">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="inferChartOpts"
+            [update]="inferChartUpdate"
+            style="width: 100%; height: 420px; display: block;">
+          </highcharts-chart>
+        </div>
+
+        <table mat-table [dataSource]="inferData" matSort #sortInfer="matSort" class="full">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>名次</th>
+            <td mat-cell *matCellDef="let r">
+              <ng-container [ngSwitch]="r.rank">
+                <span *ngSwitchCase="1">🥇</span>
+                <span *ngSwitchCase="2">🥈</span>
+                <span *ngSwitchCase="3">🥉</span>
+                <span *ngSwitchDefault>{{ r.rank }}</span>
+              </ng-container>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>模型</th>
+            <td mat-cell *matCellDef="let r">{{ r.model }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>范畴</th>
+            <td mat-cell *matCellDef="let r">{{ r.category || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="medInfer">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Median 推理(s)</th>
+            <td mat-cell *matCellDef="let r">{{ r.medInfer | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="avgL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Avg L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.avgL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="taskCoverage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>任务覆盖</th>
+            <td mat-cell *matCellDef="let r">{{ r.taskCoverage }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="inferCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: inferCols;"></tr>
+        </table>
+      </mat-tab>
+
+      <!-- 3 训练效率 -->
+      <mat-tab label="训练效率（Median）">
+        <div class="chart-block">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="trainChartOpts"
+            [update]="trainChartUpdate"
+            style="width: 100%; height: 420px; display: block;">
+          </highcharts-chart>
+        </div>
+
+        <table mat-table [dataSource]="trainData" matSort #sortTrain="matSort" class="full">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>名次</th>
+            <td mat-cell *matCellDef="let r">
+              <ng-container [ngSwitch]="r.rank">
+                <span *ngSwitchCase="1">🥇</span>
+                <span *ngSwitchCase="2">🥈</span>
+                <span *ngSwitchCase="3">🥉</span>
+                <span *ngSwitchDefault>{{ r.rank }}</span>
+              </ng-container>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>模型</th>
+            <td mat-cell *matCellDef="let r">{{ r.model }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>范畴</th>
+            <td mat-cell *matCellDef="let r">{{ r.category || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="medTrain">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Median 训练(s)</th>
+            <td mat-cell *matCellDef="let r">{{ r.medTrain | number:'1.0-0' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="avgL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Avg L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.avgL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="taskCoverage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>任务覆盖</th>
+            <td mat-cell *matCellDef="let r">{{ r.taskCoverage }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="trainCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: trainCols;"></tr>
+        </table>
+      </mat-tab>
+
+      <!-- 4 稳健性 -->
+      <mat-tab label="稳健性（L2RE IQR）">
+        <div class="chart-block">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="robustChartOpts"
+            [update]="robustChartUpdate"
+            style="width: 100%; height: 420px; display: block;">
+          </highcharts-chart>
+        </div>
+
+        <table mat-table [dataSource]="robustData" matSort #sortRobust="matSort" class="full">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>名次</th>
+            <td mat-cell *matCellDef="let r">
+              <ng-container [ngSwitch]="r.rank">
+                <span *ngSwitchCase="1">🥇</span>
+                <span *ngSwitchCase="2">🥈</span>
+                <span *ngSwitchCase="3">🥉</span>
+                <span *ngSwitchDefault>{{ r.rank }}</span>
+              </ng-container>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>模型</th>
+            <td mat-cell *matCellDef="let r">{{ r.model }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>范畴</th>
+            <td mat-cell *matCellDef="let r">{{ r.category || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="iqrL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>IQR(L2RE)</th>
+            <td mat-cell *matCellDef="let r">{{ r.iqrL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="stdL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Std(L2RE)</th>
+            <td mat-cell *matCellDef="let r">{{ r.stdL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="samples">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>样本数</th>
+            <td mat-cell *matCellDef="let r">{{ r.samples }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="robustCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: robustCols;"></tr>
+        </table>
+      </mat-tab>
+
+      <!-- 5 覆盖 -->
+      <mat-tab label="任务覆盖（降序）">
+        <div class="chart-block">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="coverChartOpts"
+            [update]="coverChartUpdate"
+            style="width: 100%; height: 420px; display: block;">
+          </highcharts-chart>
+        </div>
+
+        <table mat-table [dataSource]="coverData" matSort #sortCover="matSort" class="full">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>名次</th>
+            <td mat-cell *matCellDef="let r">
+              <ng-container [ngSwitch]="r.rank">
+                <span *ngSwitchCase="1">🥇</span>
+                <span *ngSwitchCase="2">🥈</span>
+                <span *ngSwitchCase="3">🥉</span>
+                <span *ngSwitchDefault>{{ r.rank }}</span>
+              </ng-container>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>模型</th>
+            <td mat-cell *matCellDef="let r">{{ r.model }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>范畴</th>
+            <td mat-cell *matCellDef="let r">{{ r.category || '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="taskCoverage">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>任务覆盖</th>
+            <td mat-cell *matCellDef="let r">{{ r.taskCoverage }}</td>
+          </ng-container>
+          <ng-container matColumnDef="avgL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Avg L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.avgL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="coverCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: coverCols;"></tr>
+        </table>
+      </mat-tab>
+
+      <!-- 6 按任务排行 -->
+      <mat-tab label="按任务排行">
+        <div class="toolbar">
+          <mat-form-field appearance="outline" class="task-field">
+            <mat-label>选择评测任务</mat-label>
+            <mat-select [value]="selectedTask" (selectionChange)="onTaskChange($event.value)">
+              <mat-option *ngFor="let t of allTasks" [value]="t">{{ t }}</mat-option>
+            </mat-select>
+          </mat-form-field>
+          <div class="hint">同一任务下比较各模型：默认按 Avg L2RE 升序，可点击表头任意排序。</div>
+        </div>
+
+        <div class="chart-block">
+          <highcharts-chart
+            [Highcharts]="Highcharts"
+            [options]="taskChartOpts"
+            [update]="taskChartUpdate"
+            style="width: 100%; height: 420px; display: block;">
+          </highcharts-chart>
+        </div>
+
+        <table mat-table [dataSource]="taskData" matSort #sortTask="matSort" class="full">
+          <ng-container matColumnDef="rank">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>名次</th>
+            <td mat-cell *matCellDef="let r">
+              <ng-container [ngSwitch]="r.rank">
+                <span *ngSwitchCase="1">🥇</span>
+                <span *ngSwitchCase="2">🥈</span>
+                <span *ngSwitchCase="3">🥉</span>
+                <span *ngSwitchDefault>{{ r.rank }}</span>
+              </ng-container>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>模型</th>
+            <td mat-cell *matCellDef="let r">{{ r.model }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>范畴</th>
+            <td mat-cell *matCellDef="let r">{{ r.category || '—' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="avgL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Avg L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.avgL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="minL2RE">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Min L2RE</th>
+            <td mat-cell *matCellDef="let r">{{ r.minL2RE | number:'1.0-6' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="medInfer">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Median 推理(s)</th>
+            <td mat-cell *matCellDef="let r">{{ r.medInfer | number:'1.0-6' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="medTrain">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Median 训练(s)</th>
+            <td mat-cell *matCellDef="let r">{{ r.medTrain | number:'1.0-0' }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="samples">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>样本数</th>
+            <td mat-cell *matCellDef="let r">{{ r.samples }}</td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="taskCols"></tr>
+          <tr mat-row *matRowDef="let row; columns: taskCols;"></tr>
+        </table>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card-content>
+</mat-card>

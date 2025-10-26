@@ -6,7 +6,7 @@
 
 .example-card {
     width: 300px; /* 卡片的固定宽度 */
-    height: 300px; /* 卡片的固定高度 */
+    height: 250px; /* 卡片的固定高度 */
     overflow: hidden; /* 超出卡片大小的内容将被隐藏 */
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* 卡片的阴影效果 */
     border-radius: 4px; /* 卡片的圆角 */
@@ -18,6 +18,59 @@
     justify-content: space-around; */
   }
   
+ /* 统一一排按钮的间距和高度（可选） */
+.toolbar-btn {
+  margin-left: 8px;
+  min-height: 36px;
+}
+
+/* 品牌色按钮（适用于 mat-raised-button） */
+.btn-brand.mat-mdc-raised-button {
+  /* 背景色/前景色 */
+  background-color: #e5c046;  /* 靛蓝 600，柔和但不刺眼 */
+  color: #0b2ece;
+
+  /* 圆角和过渡（可选，美观） */
+  border-radius: 8px;
+  transition: background-color .15s ease, box-shadow .15s ease, transform .03s ease;
+}
+
+/* 悬停：稍微变深一点 */
+.btn-brand.mat-mdc-raised-button:hover {
+  background-color: #4338CA;  /* 靛蓝 700 */
+}
+
+/* 按下：更深 + 轻微压下感 */
+.btn-brand.mat-mdc-raised-button:active {
+  background-color: #3730A3;  /* 靛蓝 800 */
+  transform: translateY(1px);
+}
+
+/* 聚焦：加一圈淡淡的外发光（无障碍更友好） */
+.btn-brand.mat-mdc-raised-button:focus-visible {
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.35);
+}
+
+/* 图标跟随文字颜色，不需要单独设色 */
+.btn-brand .mat-icon {
+  color: inherit;
+  margin-right: 6px;  /* 图标和文字留点间距 */
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  line-height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 禁用态（如果会用到） */
+.btn-brand.mat-mdc-raised-button.mat-mdc-button-disabled {
+  background-color: #A5B4FC; /* 淡紫，表示禁用 */
+  color: rgba(255,255,255,0.75);
+  box-shadow: none;
+}
+ 
 /*
 Copyright Google LLC. All Rights Reserved.
 Use of this source code is governed by an MIT-style license that

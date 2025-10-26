@@ -1,0 +1,18 @@
+{
+  "resultData": [
+    {
+      "Model": "FNO",
+      "Category": "Operator Learning",
+      "Tasks": "1D Burgers (S)",
+      "Metric": "L2RE",
+      "data": 0.0123
+    },
+    {
+      "Model": "DeepONet",
+      "Category": "Operator Learning",
+      "Tasks": "2D Darcy (M)",
+      "Metric": "推理时间",
+      "data": 0.0048
+    }
+  ]
+}

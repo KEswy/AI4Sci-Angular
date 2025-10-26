@@ -1,20 +1,13 @@
 <h1 mat-dialog-title>评测须知-模型评测</h1>
-<mat-dialog-content class="mat-typography">
-  <h2>目标</h2>
-  <h3>对所有模型，希望评估如下指标:</h3>
-  <p>训练耗时, 内存利用率, CPU占用率, GPU占用率, 模型参数量, FLOPS。</p>
-  <h3>对于材料表示学习/材料表征/声子计算领域的属性预测任务，希望评估如下指标：</h3>
-  <p>1.回归任务:MAE, MSE, RMSE</p>
-  <p>2.分类任务:ROC, AUC, Accuracy, Precision, Recall, F1_Score</p>
-  <h3>对于材料生成任务，希望评估如下指标:</h3>
-  <p>1.有效率</p>
-  <p>2.成功率</p>
-  <p>3.COV</p>
-  <p>4.EMD</p>
-  <h2>支持的模型</h2>
-  <h3>目前希望支持材料表示学习/材料表征/声子计算/材料生成领域的部分模型:</h3>
-  <p>SyMat, Matformer, CrystalMELA_ExRT, PDos</p>
+
+<mat-dialog-content class="mat-typography content">
+  <!-- 可选：GitHub 风格容器 -->
+  <div class="markdown-body">
+    <!-- 关键：从 assets 读取 README.md -->
+    <markdown src="assets/README.md"></markdown>
+  </div>
 </mat-dialog-content>
+
 <mat-dialog-actions align="end">
   <button mat-button mat-dialog-close>取消</button>
   <button mat-button [mat-dialog-close]="true" cdkFocusInitial>确认</button>

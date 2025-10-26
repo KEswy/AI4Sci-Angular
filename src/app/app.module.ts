@@ -29,14 +29,25 @@ import {MatSliderModule} from '@angular/material/slider';
 import * as highchartsHeatmap from 'highcharts/modules/heatmap';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import {MatSlideToggleModule} from '@angular/material/slide-toggle';
+import { AfterViewInit } from '@angular/core';
+import { MarkdownModule } from 'ngx-markdown';
+import { ModernProductDetailsComponent } from './modern-product-details/modern-product-details.component';
 // import {FormsModule} from '@angular/forms';
 // import {FormsModule} from '@angular/forms';
+import { matchLegacyIds, matchModernIds } from './routes/details-shunt';
+import { HighlightTermsPipe } from './pipes/highlight-terms.pipe';
 
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatSortModule } from '@angular/material/sort';
+import { AppRoutingModule } from './app-routing.module';
+import { ModelLeaderboardComponent } from './leaderboard/model-leaderboard.component';
 // import { NgChartsModule } from 'ng2-charts';
 //import { GaugeChartComponent } from './gauge-chart/gauge-chart.component';
 @NgModule({
   imports: [
     BrowserModule,
+    MatTabsModule,
+    MatSortModule,
     FormsModule,
     HttpClientModule,
     ReactiveFormsModule,
@@ -47,20 +58,18 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
     NgxChartsModule,
     MatProgressBarModule,
     HighchartsChartModule,
+  
     MatInputModule,
+    MarkdownModule.forRoot(),
     MatFormFieldModule,
     MatRadioModule,
     MatSelectModule,
     MatSlideToggleModule,
     MatProgressSpinnerModule,
     MatSliderModule,
+    AppRoutingModule
     // Injectable,
-    RouterModule.forRoot([
-      { path: '', component: ProductListComponent },
-      { path: 'product/:productId', component: ProductDetailsComponent },
-      { path: 'cart', component: CartComponent },
-      { path: 'shipping', component: ShippingComponent },
-    ])
+ 
   ],
   declarations: [
     AppComponent,
@@ -70,6 +79,9 @@ import {MatSlideToggleModule} from '@angular/material/slide-toggle';
     ProductDetailsComponent,
     CartComponent,
     ShippingComponent,
+    ModernProductDetailsComponent,
+    HighlightTermsPipe,
+    ModelLeaderboardComponent,
    // GaugeChartComponent
   ],
   bootstrap: [

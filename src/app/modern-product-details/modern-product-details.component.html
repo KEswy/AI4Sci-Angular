@@ -1,0 +1,206 @@
+<div class="card-container">
+
+  <!-- 基本信息 -->
+  <mat-card class="example-card">
+    <mat-card-title>{{ product?.name || ('模型 #' + id) }}</mat-card-title>
+
+    <mat-card-content>
+      <!-- 中大模型：用 JSON 维度填充 -->
+      <ng-container *ngIf="isZhongda; else legacyBasic">
+        <p><b>范畴：</b>{{ category || '—' }}</p>
+
+        <p>
+          <b>覆盖任务（{{ tasks?.length || 0 }}）：</b>
+          <ng-container *ngIf="tasks?.length; else noTasks">
+            <span *ngFor="let t of tasks; let i = index">
+              {{ t }}<span *ngIf="i < tasks.length - 1">、</span>
+            </span>
+          </ng-container>
+          <ng-template #noTasks>—</ng-template>
+        </p>
+
+        <p>
+          <b>可用指标：</b>
+          <ng-container *ngIf="metrics?.length; else noMetrics">
+            <span *ngFor="let m of metrics; let i = index">
+              {{ m }}<span *ngIf="i < metrics.length - 1">、</span>
+            </span>
+          </ng-container>
+          <ng-template #noMetrics>—</ng-template>
+        </p>
+      </ng-container>
+
+      <!-- 非中大模型：保留原本的基本信息 -->
+      <ng-template #legacyBasic>
+        <p>价格：<b>¥ {{ product?.price ?? '—' }}</b></p>
+        <p>简介：{{ product?.introduction || '—' }}</p>
+        <p>描述：{{ product?.description || '—' }}</p>
+        <p>时长：{{ product?.duration ?? '—' }}</p>
+      </ng-template>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- 模型简介（自动高亮，仅中大模型显示） -->
+  <mat-card class="example-card" *ngIf="isZhongda">
+    <mat-card-title>模型简介</mat-card-title>
+    <mat-card-content>
+      <div [innerHTML]="zhDesc | hlTerms"></div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- 仅当存在任一系统指标时显示整张卡片 -->
+  <mat-card class="example-card" *ngIf="hasSysMetrics">
+    <mat-card-title>系统指标</mat-card-title>
+    <mat-card-content class="grid">
+      <div class="cell" *ngIf="hasNum(product?.cpu_percent)">
+        <h2 class="example-h2">CPU 利用率</h2>
+        <mat-progress-spinner mode="determinate" [value]="pct(product?.cpu_percent)"></mat-progress-spinner>
+        <div class="v">{{ (product?.cpu_percent | number:'1.0-2') + '%' }}</div>
+      </div>
+
+      <div class="cell" *ngIf="hasNum(product?.gpu_utilization)">
+        <h2 class="example-h2">GPU 利用率</h2>
+        <mat-progress-spinner mode="determinate" [value]="pct(product?.gpu_utilization)"></mat-progress-spinner>
+        <div class="v">{{ (product?.gpu_utilization | number:'1.0-2') + '%' }}</div>
+      </div>
+
+      <div class="cell" *ngIf="hasNum(product?.memory_utilization)">
+        <h2 class="example-h2">显存占用率</h2>
+        <mat-progress-spinner mode="determinate" [value]="pct(product?.memory_utilization)"></mat-progress-spinner>
+        <div class="v">{{ (product?.memory_utilization | number:'1.0-2') + '%' }}</div>
+      </div>
+
+      <div class="cell" *ngIf="hasNum(product?.memory_percent)">
+        <h2 class="example-h2">系统内存占比</h2>
+        <mat-progress-spinner mode="determinate" [value]="pct(product?.memory_percent)"></mat-progress-spinner>
+        <div class="v">{{ (product?.memory_percent | number:'1.0-2') + '%' }}</div>
+      </div>
+
+      <div class="cell" *ngIf="hasNum(product?.power_usage)">
+        <h2 class="example-h2">功耗</h2>
+        <div class="v"><b>{{ product?.power_usage | number:'1.0-2' }} W</b></div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- 若无任何系统指标，仅一行提示 -->
+  <p class="note" *ngIf="!hasSysMetrics">
+    中大的当前模型未提供 CPU/GPU/内存等系统指标；如需展示，请在评测时记录并回填这些字段。
+  </p>
+
+  <!-- 模型资料（来自评测 JSON） -->
+  <mat-card class="example-card">
+    <mat-card-title>模型资料（来自评测 JSON）</mat-card-title>
+    <mat-card-subtitle *ngIf="meta?.category">范畴：{{ meta?.category }}</mat-card-subtitle>
+
+    <mat-card-content>
+      <table class="kv">
+        <tr>
+          <td class="k">覆盖指标</td>
+          <td class="v">
+            <ng-container *ngIf="meta?.metrics?.length; else noMetrics2">
+              {{ meta!.metrics.join('、') }}
+            </ng-container>
+            <ng-template #noMetrics2>—</ng-template>
+          </td>
+        </tr>
+
+        <tr>
+          <td class="k">覆盖任务</td>
+          <td class="v">
+            <ng-container *ngIf="meta?.tasks?.length; else noTasks2">
+              共 {{ meta!.tasks.length }} 个：
+              <span style="word-break: break-all">{{ meta!.tasks.join('、') }}</span>
+            </ng-container>
+            <ng-template #noTasks2>—</ng-template>
+          </td>
+        </tr>
+
+        <tr *ngIf="meta?.l2reStats">
+          <td class="k">L2RE 统计</td>
+          <td class="v">
+            最小 {{ meta!.l2reStats!.min | number:'1.0-4' }}，
+            中位 {{ meta!.l2reStats!.p50 | number:'1.0-4' }}，
+            最大 {{ meta!.l2reStats!.max | number:'1.0-4' }}
+          </td>
+        </tr>
+      </table>
+    </mat-card-content>
+  </mat-card>
+
+</div>
+
+<!-- 评测结果表 -->
+<mat-card class="mt-4">
+  <mat-card-title>PDENNEval 评测结果</mat-card-title>
+  <mat-card-subtitle *ngIf="category">范畴：{{ category }}</mat-card-subtitle>
+
+  <mat-card-content>
+    <ng-container *ngIf="evalLoading">
+      <div style="padding:12px">正在加载评测数据…</div>
+    </ng-container>
+
+    <ng-container *ngIf="!evalLoading && evalError">
+      <div class="warn">加载失败：{{ evalError }}</div>
+    </ng-container>
+
+    <ng-container *ngIf="!evalLoading && !evalError && !hasEval">
+      <div style="padding:12px">该模型暂无 PDENNEval 数据。</div>
+    </ng-container>
+
+    <ng-container *ngIf="!evalLoading && hasEval">
+      <div class="table-wrapper">
+        <table mat-table [dataSource]="taskRows" class="mat-elevation-z1 full">
+          <!-- 任务 -->
+          <ng-container matColumnDef="task">
+            <th mat-header-cell *matHeaderCellDef> 任务 </th>
+            <td mat-cell *matCellDef="let r"> {{ r.task }} </td>
+          </ng-container>
+
+          <!-- L2RE -->
+          <ng-container matColumnDef="L2RE">
+            <th mat-header-cell *matHeaderCellDef> L2RE </th>
+            <td mat-cell *matCellDef="let r">
+              {{ hasNum(r.L2RE) ? (r.L2RE | number:'1.0-4') : '—' }}
+            </td>
+          </ng-container>
+
+          <!-- Max Error -->
+          <ng-container matColumnDef="MaxError">
+            <th mat-header-cell *matHeaderCellDef> Max Error </th>
+            <td mat-cell *matCellDef="let r">
+              {{ hasNum(r.MaxError) ? (r.MaxError | number:'1.0-4') : '—' }}
+            </td>
+          </ng-container>
+
+          <!-- 训练时间 -->
+          <ng-container matColumnDef="trainTime">
+            <th mat-header-cell *matHeaderCellDef> 训练时间(s) </th>
+            <td mat-cell *matCellDef="let r">
+              {{ hasNum(r.trainTime) ? (r.trainTime | number:'1.0-0') : '—' }}
+            </td>
+          </ng-container>
+
+          <!-- 推理时间 -->
+          <ng-container matColumnDef="inferTime">
+            <th mat-header-cell *matHeaderCellDef> 推理时间(s) </th>
+            <td mat-cell *matCellDef="let r">
+              {{ hasNum(r.inferTime) ? (r.inferTime | number:'1.0-4') : '—' }}
+            </td>
+          </ng-container>
+
+          <!-- 收敛时间 -->
+          <ng-container matColumnDef="convTime">
+            <th mat-header-cell *matHeaderCellDef> 收敛时间(s) </th>
+            <td mat-cell *matCellDef="let r">
+              {{ hasNum(r.convTime) ? (r.convTime | number:'1.0-0') : '—' }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="['task','L2RE','MaxError','trainTime','inferTime','convTime']"></tr>
+          <tr mat-row *matRowDef="let row; columns: ['task','L2RE','MaxError','trainTime','inferTime','convTime'];"></tr>
+        </table>
+      </div>
+    </ng-container>
+  </mat-card-content>
+</mat-card>

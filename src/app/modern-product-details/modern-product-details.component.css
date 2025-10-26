@@ -1,0 +1,25 @@
+.card-container { display: grid; gap: 16px; }
+.example-card { padding-bottom: 4px; }
+.grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:12px; }
+.cell { display:flex; flex-direction:column; align-items:center; padding:8px 0; }
+.v { margin-top:6px; font-weight:600; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+.mt-4 { margin-top: 16px; }
+.table-wrapper { overflow: auto; }
+table.full { width: 100%; min-width: 720px; }
+.warn { color: hsl(76, 100%, 35%); padding: 12px; }
+/* modern-product-details.component.css（可选） */
+table.kv {
+  width: 100%;
+  border-collapse: collapse;
+}
+table.kv .k {
+  width: 100px;
+  color: #666;
+  vertical-align: top;
+  padding: 6px 8px;
+}
+table.kv .v {
+  padding: 6px 8px;
+  line-height: 1.5;
+}
